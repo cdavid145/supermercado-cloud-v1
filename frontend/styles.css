@@ -150,6 +150,13 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; fon
 .barra-superior .contenedor { display: flex; justify-content: space-between; gap: 12px; padding-top: 7px; padding-bottom: 7px; }
 .barra-superior span { display: inline-flex; align-items: center; gap: 6px; }
 .barra-superior svg { width: 15px; height: 15px; }
+.barra-derecha { display: flex; align-items: center; gap: 18px; }
+.enlace-empleados {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35); color: #fff;
+}
+.enlace-empleados:hover { background: rgba(255, 255, 255, 0.14); }
 
 .tienda-header { background: var(--blanco); border-bottom: 1px solid var(--borde); position: sticky; top: 0; z-index: 10; }
 .tienda-header-inner { display: flex; align-items: center; gap: 28px; padding-top: 14px; padding-bottom: 14px; }
@@ -354,6 +361,8 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; fon
 .login-caja h1 { font-size: 1.9rem; }
 .login-caja .form { margin-top: 18px; }
 .login-nota { margin-top: 18px; font-size: 0.85rem; color: var(--suave); }
+.volver { margin-top: 6px; color: var(--vino); font-weight: 700; font-size: 0.9rem; text-decoration: none; }
+.volver:hover { text-decoration: underline; }
 .solo-movil-flex { display: none; }
 
 .form { display: flex; flex-direction: column; gap: 16px; }
@@ -494,6 +503,7 @@ pre {
 @media (max-width: 760px) {
   .contenedor { padding: 0 16px; }
   .solo-escritorio { display: none !important; }
+  .barra-superior { font-size: 0.78rem; }
   .tienda-header-inner { flex-wrap: wrap; gap: 12px; }
   .buscador { order: 3; flex-basis: 100%; max-width: none; }
   .btn-canasta { margin-left: auto; height: 44px; padding: 0 14px; }
