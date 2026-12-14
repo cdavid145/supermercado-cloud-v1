@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Supermercado Cloud | Portal de empleados</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="admin">
+
+  <!-- ===== Inicio de sesión ===== -->
+  <section class="login" id="pantalla-login">
+    <div class="login-caja">
+      <div class="marca">
+        <span class="marca-logo">SC</span>
+        <span class="marca-texto">
+          <strong>Supermercado Cloud</strong>
+          <small>Portal de empleados</small>
+        </span>
+      </div>
+      <h1>Iniciar sesión</h1>
+      <p class="texto-suave">Acceso solo para personal autorizado.</p>
+      <form id="form-login" class="form" autocomplete="on">
+        <label>Correo
+          <input type="email" id="login-correo" required autocomplete="username" />
+        </label>
+        <label>Contraseña
+          <input type="password" id="login-pass" required autocomplete="current-password" />
+        </label>
+        <button class="btn btn-primario btn-bloque" type="submit" id="btn-login">Ingresar</button>
+        <div class="msg" id="login-msg"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== Panel ===== -->
+  <div class="panel" id="panel" hidden>
+    <aside class="lateral" id="lateral">
+      <div class="marca">
+        <span class="marca-logo">SC</span>
+        <span class="marca-texto">
+          <strong>Supermercado Cloud</strong>
+          <small>Portal de empleados</small>
+        </span>
+      </div>
+      <nav class="menu" id="menu"></nav>
+      <div class="sesion">
+        <div>
+          <strong id="sesion-nombre"></strong>
+          <span class="rol" id="sesion-rol"></span>
+        </div>
+        <button class="btn-icono" id="btn-salir" type="button" title="Cerrar sesión" aria-label="Cerrar sesión"></button>
+      </div>
+    </aside>
+
+    <div class="principal">
+      <header class="principal-head">
+        <button class="btn-icono solo-movil" id="btn-menu" type="button" aria-label="Menú"></button>
+        <h1 id="titulo-vista">Resumen</h1>
+        <span class="texto-suave" id="fecha-hoy"></span>
+      </header>
+
+      <!-- Resumen -->
+      <section class="vista" id="vista-resumen">
+        <div class="kpis" id="kpis"></div>
+        <div class="tarjeta">
+          <div class="tarjeta-head">
+            <h2>Lotes próximos a vencer</h2>
+            <button class="btn btn-texto" type="button" data-ir="inventario">Ver inventario</button>
+          </div>
+          <div class="tabla-wrap">
+            <table>
+              <thead><tr><th>Producto</th><th>Lote</th><th class="num">Stock</th><th>Vence</th><th>Estado</th></tr></thead>
+              <tbody id="tabla-por-vencer"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inventario -->
+      <section class="vista" id="vista-inventario" hidden>
+        <div class="tarjeta">
+          <div class="tarjeta-head">
+            <div class="filtros">
+              <input type="search" id="inv-buscar" placeholder="Buscar por producto o SKU" />
+              <select id="inv-estado">
+                <option value="todos">Todos los lotes</option>
+                <option value="riesgo">Vencen en 15 días o menos</option>
+                <option value="vencidos">Vencidos</option>
+                <option value="sinlote">Sin lote activo</option>
+              </select>
+            </div>
+            <div class="acciones solo-inventario">
+              <button class="btn btn-secundario" type="button" data-abrir="form-producto">Nuevo producto</button>
+              <button class="btn btn-primario" type="button" data-abrir="form-lote">Ingresar lote</button>
+            </div>
+          </div>
+
+          <form class="form-panel" id="form-producto" hidden>
+            <h3>Nuevo producto</h3>
+            <div class="form-grid">
+              <label>SKU<input id="prod-sku" required placeholder="FRU-003" /></label>
+              <label>Nombre<input id="prod-nombre" required /></label>
+              <label>Categoría<input id="prod-cat" required list="lista-categorias" /></label>
+              <label>Precio unitario (COP)<input type="number" id="prod-precio" min="0" step="1" required /></label>
+              <label class="col-2">URL de imagen (opcional)<input id="prod-img" placeholder="https://...blob.core.windows.net/imagenes-productos/..." /></label>
+            </div>
+            <datalist id="lista-categorias"></datalist>
+            <div class="form-acciones">
+              <button class="btn btn-texto" type="button" data-cerrar="form-producto">Cancelar</button>
+              <button class="btn btn-primario" type="submit">Guardar producto</button>
+            </div>
+          </form>
+
+          <form class="form-panel" id="form-lote" hidden>
+            <h3>Ingresar lote</h3>
+            <div class="form-grid">
+              <label class="col-2">Producto<select id="lote-prod" required></select></label>
+              <label>Código de lote<input id="lote-codigo" required placeholder="LOTE-2026C" /></label>
+              <label>Cantidad<input type="number" id="lote-cant" min="1" required /></label>
+              <label>Fecha de vencimiento<input type="date" id="lote-venc" required /></label>
+            </div>
+            <div class="form-acciones">
+              <button class="btn btn-texto" type="button" data-cerrar="form-lote">Cancelar</button>
+              <button class="btn btn-primario" type="submit">Registrar lote</button>
+            </div>
+          </form>
+
+          <div class="msg" id="inv-msg"></div>
+
+          <div class="tabla-wrap">
+            <table>
+              <thead>
+                <tr><th>SKU</th><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th>Lote</th><th class="num">Stock</th><th>Vence</th><th>Estado</th></tr>
+              </thead>
+              <tbody id="tabla-inventario"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Punto de venta -->
+      <section class="vista" id="vista-pos" hidden>
+        <div class="aviso" id="aviso-pedido" hidden></div>
+        <div class="pos">
+          <div class="tarjeta">
+            <h2>Nueva venta</h2>
+            <form class="pos-agregar" id="form-pos">
+              <label class="crece">Producto<select id="pos-prod"></select></label>
+              <label>Cantidad<input type="number" id="pos-cant" value="1" min="1" /></label>
+              <button class="btn btn-secundario" type="submit">Agregar</button>
+            </form>
+            <div class="tabla-wrap">
+              <table>
+                <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th></th></tr></thead>
+                <tbody id="tabla-carrito"></tbody>
+              </table>
+            </div>
+            <div class="pos-total">
+              <span>Total</span>
+              <strong id="pos-total">$0</strong>
+            </div>
+            <div class="form-acciones">
+              <button class="btn btn-texto" type="button" id="btn-cancelar-venta">Cancelar venta</button>
+              <button class="btn btn-primario" type="button" id="btn-cobrar">Cobrar</button>
+            </div>
+            <div class="msg" id="pos-msg"></div>
+            <div class="detalle-fefo" id="detalle-fefo" hidden></div>
+          </div>
+
+          <div class="tarjeta">
+            <div class="tarjeta-head">
+              <h2>Últimas ventas</h2>
+              <button class="btn btn-texto" type="button" id="btn-recargar-ventas">Actualizar</button>
+            </div>
+            <div class="tabla-wrap">
+              <table>
+                <thead><tr><th>Venta</th><th>Cajero</th><th>Fecha</th><th class="num">Total</th></tr></thead>
+                <tbody id="tabla-ventas"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Alertas de caducidad -->
+      <section class="vista" id="vista-alertas" hidden>
+        <div class="tarjeta">
+          <div class="tarjeta-head">
+            <div>
+              <h2>Último reporte generado</h2>
+              <p class="texto-suave">Generado por la Azure Function y guardado en Blob Storage (contenedor reportes-caducidad).</p>
+            </div>
+            <button class="btn btn-primario" type="button" id="btn-reporte">Consultar último reporte</button>
+          </div>
+          <div id="reporte-contenido" class="reporte">
+            <p class="texto-suave">Aún no se ha consultado el reporte.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Usuarios (solo Admin) -->
+      <section class="vista" id="vista-usuarios" hidden>
+        <div class="tarjeta tarjeta-angosta">
+          <h2>Crear cuenta de empleado</h2>
+          <p class="texto-suave">Cada rol solo ve las secciones que necesita para su trabajo.</p>
+          <form class="form" id="form-usuario">
+            <label>Nombre completo<input id="reg-nombre" required /></label>
+            <label>Correo<input type="email" id="reg-correo" required /></label>
+            <label>Contraseña<input type="password" id="reg-pass" required minlength="6" autocomplete="new-password" /></label>
+            <label>Rol
+              <select id="reg-rol">
+                <option value="Cajero">Cajero</option>
+                <option value="Inventario">Inventario</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </label>
+            <button class="btn btn-primario" type="submit">Crear cuenta</button>
+            <div class="msg" id="reg-msg"></div>
+          </form>
+        </div>
+        <div class="tarjeta tarjeta-angosta">
+          <h2>Permisos por rol</h2>
+          <table class="tabla-roles">
+            <thead><tr><th></th><th>Admin</th><th>Cajero</th><th>Inventario</th></tr></thead>
+            <tbody>
+              <tr><td>Resumen</td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
+              <tr><td>Ver inventario</td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
+              <tr><td>Crear productos y lotes</td><td>Sí</td><td>No</td><td>Sí</td></tr>
+              <tr><td>Punto de venta</td><td>Sí</td><td>Sí</td><td>No</td></tr>
+              <tr><td>Reporte de caducidad</td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
+              <tr><td>Crear cuentas</td><td>Sí</td><td>No</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="comun.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

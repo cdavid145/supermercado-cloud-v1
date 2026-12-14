@@ -1,5 +1,4 @@
 FROM nginx:alpine
-COPY index.html /usr/share/nginx/html/index.html
-COPY styles.css /usr/share/nginx/html/styles.css
-COPY app.js /usr/share/nginx/html/app.js
+# index.html = tienda para clientes / admin.html = portal de empleados
+COPY index.html admin.html styles.css comun.js tienda.js admin.js /usr/share/nginx/html/
 EXPOSE 80

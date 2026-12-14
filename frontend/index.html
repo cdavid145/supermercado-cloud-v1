@@ -3,208 +3,88 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Supermercado Cloud v1.0 | Tienda y Gestión POS</title>
+  <title>Supermercado Cloud | Tienda en línea</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <h1>Supermercado Cloud <span class="badge-v1">Arquitectura v1.0</span></h1>
-        <p>API Gateway NGINX + Microservicios Python/Flask + Azure SQL & Blob Storage</p>
-      </div>
+<body class="tienda">
+  <header class="tienda-header">
+    <div class="tienda-header-inner">
+      <a class="marca" href="/">
+        <span class="marca-logo">SC</span>
+        <span class="marca-texto">
+          <strong>Supermercado Cloud</strong>
+          <small>Tienda en línea</small>
+        </span>
+      </a>
 
-      <nav class="nav-tabs" aria-label="Selector de vista">
-        <button id="tab-cliente" class="nav-btn active" onclick="cambiarVista('cliente')">
-          Tienda Cliente
-        </button>
-        <button id="tab-admin" class="nav-btn" onclick="cambiarVista('admin')">
-          Portal Empleados / Admin
-        </button>
-      </nav>
+      <label class="buscador">
+        <span class="icono" id="icono-buscar"></span>
+        <input type="search" id="busqueda" placeholder="Buscar productos" autocomplete="off" />
+      </label>
+
+      <button class="btn-canasta" id="abrir-canasta" type="button">
+        <span class="icono" id="icono-canasta"></span>
+        <span>Mi canasta</span>
+        <span class="contador" id="contador-canasta">0</span>
+      </button>
     </div>
   </header>
 
-  <main class="container">
-    <!-- ==================== VISTA 1: TIENDA PÚBLICA CLIENTE ==================== -->
-    <section id="vista-cliente">
-      <div class="store-hero card">
-        <div>
-          <h2>Catálogo de Productos en Línea</h2>
-          <p class="muted">Consulta precios actualizados, disponibilidad en tiempo real y arma tu pedido antes de pasar a caja.</p>
-        </div>
-        <div class="search-box">
-          <input
-            type="text"
-            id="cliente-busqueda"
-            placeholder="Buscar producto por nombre o SKU..."
-            oninput="filtrarCatalogoCliente()"
-          />
-        </div>
-      </div>
+  <div class="franja-info">
+    <div class="contenedor">
+      Arma tu pedido en línea y pásalo a recoger en caja. Precios en pesos colombianos, IVA incluido.
+    </div>
+  </div>
 
-      <div id="cliente-categorias" class="category-bar"></div>
+  <main class="contenedor tienda-main">
+    <nav class="categorias" id="categorias" aria-label="Categorías"></nav>
 
-      <div class="store-layout">
-        <div>
-          <div id="cliente-grid" class="product-grid">
-            <p class="muted">Cargando catálogo de productos...</p>
-          </div>
-        </div>
+    <div class="barra-resultados">
+      <h1 id="titulo-seccion">Todos los productos</h1>
+      <span class="texto-suave" id="conteo-productos"></span>
+    </div>
 
-        <aside class="card cart-sidebar">
-          <div class="section-head">
-            <h3>Tu Canasta</h3>
-            <span id="cliente-cart-count" class="pill">0 uds</span>
-          </div>
-
-          <div id="cliente-carrito-items" class="cart-items">
-            <p class="muted">Aún no has agregado productos.</p>
-          </div>
-
-          <div class="cart-summary">
-            <div class="summary-row">
-              <span>Total estimado:</span>
-              <strong id="cliente-carrito-total">$0</strong>
-            </div>
-            <button class="btn btn-primary btn-block" onclick="finalizarPedidoCliente()">
-              Continuar con el pedido
-            </button>
-            <button class="btn btn-secondary btn-block" onclick="vaciarCarritoCliente()">
-              Vaciar canasta
-            </button>
-            <div id="cliente-msg" class="msg"></div>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- ==================== VISTA 2: PORTAL EMPLEADOS / ADMIN ==================== -->
-    <section id="vista-admin" class="hidden">
-      <div id="user-bar" class="card user-bar hidden">
-        <span id="user-info"></span>
-        <button class="btn btn-danger" onclick="logout()">Cerrar Sesión</button>
-      </div>
-
-      <div id="auth-section" class="grid-2">
-        <div class="card">
-          <h3>Iniciar Sesión (Control RBAC)</h3>
-          <div class="form-row">
-            <input type="email" id="login-correo" placeholder="Correo institucional o laboral" />
-            <input type="password" id="login-pass" placeholder="Contraseña" />
-            <button class="btn btn-primary" onclick="login()">Ingresar</button>
-          </div>
-          <div id="login-msg" class="msg"></div>
-        </div>
-
-        <div class="card">
-          <h3>Registrar Usuario de Prueba</h3>
-          <div class="form-row">
-            <input type="text" id="reg-nombre" placeholder="Nombre completo" />
-            <input type="email" id="reg-correo" placeholder="Correo" />
-            <input type="password" id="reg-pass" placeholder="Contraseña" />
-            <select id="reg-rol">
-              <option value="Admin">Admin</option>
-              <option value="Cajero">Cajero</option>
-              <option value="Inventario">Inventario</option>
-            </select>
-            <button class="btn btn-dark" onclick="registrarUsuario()">Crear cuenta</button>
-          </div>
-          <div id="reg-msg" class="msg"></div>
-        </div>
-      </div>
-
-      <div id="banner-alerta" class="alert-banner">
-        <strong>Alerta de Caducidad (Motor Preventivo):</strong> cargando estado de lotes próximos a vencer...
-      </div>
-
-      <div id="admin-inventario-forms" class="grid-2 hidden">
-        <div class="card">
-          <h3>Registrar Nuevo Producto</h3>
-          <div class="form-row">
-            <input type="text" id="prod-sku" placeholder="SKU (ej. FRU-003)" />
-            <input type="text" id="prod-nombre" placeholder="Nombre del producto" />
-            <input type="text" id="prod-cat" placeholder="Categoría (ej. Frutas)" />
-            <input type="number" id="prod-precio" placeholder="Precio unitario COP" />
-            <input type="text" id="prod-img" placeholder="URL imagen (opcional)" />
-            <button class="btn btn-primary" onclick="crearProducto()">Guardar producto</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Ingresar Lote de Inventario</h3>
-          <div class="form-row">
-            <select id="lote-prod-id"></select>
-            <input type="text" id="lote-codigo" placeholder="Código lote (ej. LOTE-2026C)" />
-            <input type="number" id="lote-cant" placeholder="Cantidad disponible" />
-            <input type="date" id="lote-venc" />
-            <button class="btn btn-dark" onclick="crearLote()">Registrar lote</button>
-          </div>
-        </div>
-        <div id="inv-msg" class="msg full-span"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-head">
-          <h3>Inventario y Trazabilidad por Lote (FEFO)</h3>
-          <button class="btn btn-dark" onclick="cargarInventario()">Actualizar tabla</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>SKU</th>
-                <th>Producto</th>
-                <th>Categoría</th>
-                <th>Precio</th>
-                <th>Lote</th>
-                <th>Stock</th>
-                <th>Vencimiento</th>
-                <th>Días Restantes</th>
-              </tr>
-            </thead>
-            <tbody id="tabla-inventario"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="pos-section" class="card hidden">
-        <h3>Punto de Venta (POS) — Descuento Automático FEFO</h3>
-        <div class="form-row">
-          <select id="pos-prod-id"></select>
-          <input type="number" id="pos-cant" value="1" min="1" />
-          <button class="btn btn-dark" onclick="agregarAlCarrito()">Agregar al carrito</button>
-          <button class="btn btn-success" onclick="procesarVenta()">Confirmar Venta (ACID)</button>
-        </div>
-        <div id="carrito-lista" class="pos-cart-box"><em>Carrito vacío.</em></div>
-        <div id="pos-msg" class="msg"></div>
-
-        <h4>Últimas Ventas Registradas</h4>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID Venta</th>
-                <th>Cajero</th>
-                <th>Fecha</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody id="tabla-ventas"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-head">
-          <h3>Reporte Serverless de Caducidad (Azure Function + Blob Storage)</h3>
-          <button class="btn btn-dark" onclick="cargarReporteServerless()">Consultar último JSON en Blob</button>
-        </div>
-        <pre id="serverless-json" class="json-box">Haz clic en "Consultar último JSON en Blob" para leer el reporte generado en reportes-caducidad.</pre>
-      </div>
-    </section>
+    <div class="grid-productos" id="grid-productos">
+      <p class="texto-suave">Cargando productos...</p>
+    </div>
   </main>
 
-  <script src="app.js"></script>
+  <footer class="tienda-footer">
+    <div class="contenedor">
+      <span>Supermercado Cloud</span>
+      <span class="texto-suave">Catálogo y existencias actualizados desde el inventario de la tienda.</span>
+    </div>
+  </footer>
+
+  <!-- Canasta lateral -->
+  <div class="capa" id="capa-canasta" hidden></div>
+  <aside class="canasta" id="canasta" aria-label="Mi canasta" aria-hidden="true">
+    <div class="canasta-head">
+      <h2>Mi canasta</h2>
+      <button class="btn-icono" id="cerrar-canasta" type="button" aria-label="Cerrar"></button>
+    </div>
+
+    <div class="canasta-items" id="canasta-items"></div>
+
+    <div class="canasta-pie" id="canasta-pie">
+      <div class="fila-total">
+        <span>Total</span>
+        <strong id="canasta-total">$0</strong>
+      </div>
+      <button class="btn btn-primario btn-bloque" id="btn-pedido" type="button">Generar pedido</button>
+      <button class="btn btn-texto btn-bloque" id="btn-vaciar" type="button">Vaciar canasta</button>
+    </div>
+
+    <div class="pedido-listo" id="pedido-listo" hidden>
+      <p class="texto-suave">Tu pedido quedó registrado con el código</p>
+      <p class="codigo-pedido" id="codigo-pedido"></p>
+      <p>Muestra este código en caja para pagar y recoger tus productos.</p>
+      <div class="pedido-resumen" id="pedido-resumen"></div>
+      <button class="btn btn-secundario btn-bloque" id="btn-nuevo-pedido" type="button">Hacer otro pedido</button>
+    </div>
+  </aside>
+
+  <script src="comun.js"></script>
+  <script src="tienda.js"></script>
 </body>
 </html>
