@@ -52,8 +52,6 @@ jobs:
       - name: Preparar entorno de Azure Container Apps
         run: |
           az extension add --name containerapp --upgrade --only-show-errors
-          az provider register --namespace Microsoft.App --wait
-          az provider register --namespace Microsoft.OperationalInsights --wait
           if ! az containerapp env show -n ${{ env.ACA_ENV }} -g ${{ env.RESOURCE_GROUP }} &>/dev/null; then
             az containerapp env create -n ${{ env.ACA_ENV }} -g ${{ env.RESOURCE_GROUP }} --location ${{ env.LOCATION }}
           fi
