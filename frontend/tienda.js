@@ -1,72 +1,112 @@
-// Tienda para clientes: solo consulta el catálogo público y arma un pedido para pagar en caja.
-// No usa token ni llama a los servicios de empleados.
+// Tienda para clientes: catálogo público, telemetría de Azure y pedido para caja.
 
 let productos = [];
 let canasta = [];
 let categoriaActiva = "Todas";
+
+const SLIDES = [
+  {
+    tag: "¡FESTIVAL DE FRESCURA EN LÍNEA!",
+    titulo: "Hasta 40% DCTO<br />en mercado seleccionado",
+    sub: "Precios actualizados en tiempo real y rotación FEFO garantizada.",
+    foto: FOTOS.portada
+  },
+  {
+    tag: "LÁCTEOS Y REFRIGERADOS",
+    titulo: "Frescura diaria<br />directo a tu canasta",
+    sub: "Control estricto de fechas de vencimiento en cada lote.",
+    foto: FOTOS.lacteos
+  },
+  {
+    tag: "DESPENSA Y GRANOS",
+    titulo: "Todo para tu hogar<br />en un solo lugar",
+    sub: "Arma tu pedido en línea y págalo al instante en caja.",
+    foto: FOTOS.despensa
+  },
+  {
+    tag: "ARQUITECTURA CLOUD",
+    titulo: "Catálogo conectado<br />a Azure SQL Serverless",
+    sub: "Existencias sincronizadas con el punto de venta POS.",
+    foto: FOTOS.refrigerados
+  }
+];
 
 function ponerIconos(raiz = document) {
   raiz.querySelectorAll("[data-icono]").forEach(el => (el.innerHTML = ICONOS[el.dataset.icono] || ""));
 }
 ponerIconos();
 $("foto-portada").src = FOTOS.portada;
-$("foto-fresco").src = FOTOS.refrigerados;
 
+/* ---------- Carrusel Banner Menta ---------- */
+$("hero-dots").addEventListener("click", e => {
+  const dot = e.target.closest("[data-slide]");
+  if (!dot) return;
+  const idx = Number(dot.dataset.slide);
+  const s = SLIDES[idx];
+  if (!s) return;
+  $("hero-tag").textContent = s.tag;
+  $("hero-titulo").innerHTML = s.titulo;
+  $("hero-sub").textContent = s.sub;
+  $("foto-portada").src = s.foto;
+  document.querySelectorAll(".hero-dots .dot").forEach((d, i) => d.classList.toggle("activa", i === idx));
+});
+
+/* ---------- Barra flotante técnica de Azure ---------- */
+$("btn-status-min").addEventListener("click", () => {
+  const lista = $("azure-status-lista");
+  const oculta = !lista.hidden;
+  lista.hidden = oculta;
+  $("btn-status-min").textContent = oculta ? "+" : "−";
+});
+
+$("btn-status-close").addEventListener("click", () => {
+  $("azure-status").hidden = true;
+  $("azure-status-pill").hidden = false;
+});
+
+$("azure-status-pill").addEventListener("click", () => {
+  $("azure-status").hidden = false;
+  $("azure-status-pill").hidden = true;
+});
+
+/* ---------- Carga de Catálogo y Medición de Latencia ---------- */
 async function cargarCatalogo() {
+  const t0 = performance.now();
   const r = await pedirJSON("/api/catalogo/inventario").catch(() => ({ ok: false }));
+  const ms = Math.max(1, Math.round(performance.now() - t0));
+
   if (!r.ok || !Array.isArray(r.data)) {
-    $("grid-productos").innerHTML = `<div class="vacio">No pudimos cargar el catálogo. Intenta de nuevo en unos minutos.</div>`;
-    $("categorias-grid").innerHTML = "";
+    $("azure-latencia").textContent = "sin conexión";
+    $("grid-productos").innerHTML = `<div class="vacio">No pudimos cargar el catálogo. Verifica que los contenedores estén activos.</div>`;
+    $("categorias").innerHTML = "";
     return;
   }
-  // Los lotes vencidos no se ofrecen al cliente
+
+  $("azure-latencia").textContent = `${ms}ms`;
+
+  // Los lotes vencidos no se muestran al público
   const vigentes = r.data.filter(f => f.dias_restantes === null || f.dias_restantes === undefined || Number(f.dias_restantes) >= 0);
   productos = agruparProductos(vigentes);
   pintarCategorias();
   pintarProductos();
 }
 
-function categorias() {
-  const conteo = new Map();
-  productos.forEach(p => conteo.set(p.categoria, (conteo.get(p.categoria) || 0) + 1));
-  return [...conteo.entries()].sort((a, b) => a[0].localeCompare(b[0], "es"));
-}
-
 function pintarCategorias() {
-  const cats = categorias();
-  $("categorias-grid").innerHTML = cats
-    .map(([c, n]) => `
-      <button type="button" class="cat-tarjeta ${c === categoriaActiva ? "activa" : ""}" data-cat="${esc(c)}">
-        <img src="${esc(fotoCategoria(c))}" alt="" loading="lazy" />
-        <span class="cat-nombre">${esc(c)}</span>
-        <span class="cat-conteo">${n} ${n === 1 ? "producto" : "productos"}</span>
-      </button>`)
-    .join("");
-
-  $("categorias").innerHTML = ["Todas", ...cats.map(([c]) => c)]
+  const cats = [...new Set(productos.map(p => p.categoria))].sort((a, b) => a.localeCompare(b, "es"));
+  $("categorias").innerHTML = ["Todas", ...cats]
     .map(c => `<button type="button" class="chip ${c === categoriaActiva ? "activa" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`)
     .join("");
 }
 
-function elegirCategoria(cat, desplazar) {
-  categoriaActiva = cat;
-  pintarCategorias();
-  pintarProductos();
-  if (desplazar) $("catalogo").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-$("categorias-grid").addEventListener("click", e => {
-  const b = e.target.closest("[data-cat]");
-  if (b) elegirCategoria(b.dataset.cat === categoriaActiva ? "Todas" : b.dataset.cat, true);
-});
 $("categorias").addEventListener("click", e => {
   const b = e.target.closest("[data-cat]");
-  if (b) elegirCategoria(b.dataset.cat, false);
-});
-
-$("busqueda").addEventListener("input", () => {
+  if (!b) return;
+  categoriaActiva = b.dataset.cat;
+  pintarCategorias();
   pintarProductos();
 });
+
+$("busqueda").addEventListener("input", pintarProductos);
 $("busqueda").addEventListener("keydown", e => {
   if (e.key === "Enter") $("catalogo").scrollIntoView({ behavior: "smooth", block: "start" });
 });
@@ -84,7 +124,7 @@ function pintarProductos() {
   const lista = productos
     .filter(p => {
       const enCat = categoriaActiva === "Todas" || p.categoria === categoriaActiva;
-      const enTexto = !q || p.nombre.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q);
+      const enTexto = !q || p.nombre.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
       return enCat && enTexto;
     })
     .sort((a, b) => {
@@ -93,11 +133,11 @@ function pintarProductos() {
       return a.nombre.localeCompare(b.nombre, "es");
     });
 
-  $("titulo-seccion").textContent = q ? `Resultados para "${texto}"` : (categoriaActiva === "Todas" ? "Todos los productos" : categoriaActiva);
-  $("conteo-productos").textContent = `${lista.length} ${lista.length === 1 ? "producto disponible" : "productos disponibles"}`;
+  $("titulo-seccion").textContent = q ? `Resultados para "${texto}"` : (categoriaActiva === "Todas" ? "Productos disponibles" : categoriaActiva);
+  $("conteo-productos").textContent = `${lista.length} ${lista.length === 1 ? "producto" : "productos"}`;
 
   if (!lista.length) {
-    $("grid-productos").innerHTML = `<div class="vacio">No encontramos productos con esa búsqueda. Prueba con otra palabra.</div>`;
+    $("grid-productos").innerHTML = `<div class="vacio">No encontramos productos con esa búsqueda.</div>`;
     return;
   }
 
@@ -111,7 +151,7 @@ function pintarProductos() {
 
       let accion;
       if (!disponible) {
-        accion = `<button class="btn btn-secundario btn-bloque" disabled>No disponible</button>`;
+        accion = `<button class="btn btn-secundario btn-bloque" disabled>Sin stock</button>`;
       } else if (enCanasta > 0) {
         accion = `
           <div class="stepper">
@@ -120,7 +160,7 @@ function pintarProductos() {
             <button type="button" data-mas="${p.producto_id}" aria-label="Agregar uno" ${enCanasta >= p.stock_total ? "disabled" : ""}>+</button>
           </div>`;
       } else {
-        accion = `<button type="button" class="btn btn-primario btn-bloque" data-agregar="${p.producto_id}">Agregar</button>`;
+        accion = `<button type="button" class="btn btn-primario btn-bloque" data-agregar="${p.producto_id}">Agregar al carrito</button>`;
       }
 
       return `
@@ -170,7 +210,6 @@ function pintarCanasta() {
   const total = canasta.reduce((a, i) => a + i.cantidad * i.precio_unitario, 0);
   $("contador-canasta").textContent = unidades;
   $("contador-canasta").classList.toggle("activo", unidades > 0);
-  $("total-header").textContent = pesos(total);
   $("canasta-total").textContent = pesos(total);
   $("canasta-unidades").textContent = `${unidades} ${unidades === 1 ? "producto" : "productos"}`;
   $("btn-pedido").disabled = !canasta.length;
@@ -246,10 +285,9 @@ $("btn-pedido").addEventListener("click", () => {
     items: canasta.map(i => ({ producto_id: i.producto_id, nombre: i.nombre, precio_unitario: i.precio_unitario, cantidad: i.cantidad })),
     total
   };
-  // El pedido queda guardado para que el cajero lo cargue en el punto de venta
   try {
     localStorage.setItem(CLAVE_PEDIDO, JSON.stringify(pedido));
-  } catch (e) { /* sin almacenamiento local: el cliente igual ve su código */ }
+  } catch (e) {}
 
   $("codigo-pedido").textContent = codigo;
   $("pedido-resumen").innerHTML =

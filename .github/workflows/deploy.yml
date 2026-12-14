@@ -1,0 +1,138 @@
+name: Despliegue Supermercado Cloud a Azure Container Apps
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  RESOURCE_GROUP: rg-supermercado-corte2
+  ACR_NAME: acrsupermercadocd2026
+  ACR_LOGIN_SERVER: acrsupermercadocd2026.azurecr.io
+  ACA_ENV: env-supermercado-corte2
+  LOCATION: eastus
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Iniciar sesión en Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Iniciar sesión en Azure Container Registry
+        run: |
+          echo "${{ secrets.ACR_PASSWORD }}" | docker login ${{ env.ACR_LOGIN_SERVER }} -u ${{ secrets.ACR_USERNAME }} --password-stdin
+
+      - name: Construir y publicar las 5 imágenes en ACR
+        run: |
+          docker build -t ${{ env.ACR_LOGIN_SERVER }}/gateway:${{ github.sha }} -t ${{ env.ACR_LOGIN_SERVER }}/gateway:latest ./gateway
+          docker build -t ${{ env.ACR_LOGIN_SERVER }}/frontend:${{ github.sha }} -t ${{ env.ACR_LOGIN_SERVER }}/frontend:latest ./frontend
+          docker build -t ${{ env.ACR_LOGIN_SERVER }}/ms-auth:${{ github.sha }} -t ${{ env.ACR_LOGIN_SERVER }}/ms-auth:latest ./services/ms-auth
+          docker build -t ${{ env.ACR_LOGIN_SERVER }}/ms-catalogo:${{ github.sha }} -t ${{ env.ACR_LOGIN_SERVER }}/ms-catalogo:latest ./services/ms-catalogo
+          docker build -t ${{ env.ACR_LOGIN_SERVER }}/ms-pos:${{ github.sha }} -t ${{ env.ACR_LOGIN_SERVER }}/ms-pos:latest ./services/ms-pos
+
+          docker push ${{ env.ACR_LOGIN_SERVER }}/gateway:${{ github.sha }}
+          docker push ${{ env.ACR_LOGIN_SERVER }}/gateway:latest
+          docker push ${{ env.ACR_LOGIN_SERVER }}/frontend:${{ github.sha }}
+          docker push ${{ env.ACR_LOGIN_SERVER }}/frontend:latest
+          docker push ${{ env.ACR_LOGIN_SERVER }}/ms-auth:${{ github.sha }}
+          docker push ${{ env.ACR_LOGIN_SERVER }}/ms-auth:latest
+          docker push ${{ env.ACR_LOGIN_SERVER }}/ms-catalogo:${{ github.sha }}
+          docker push ${{ env.ACR_LOGIN_SERVER }}/ms-catalogo:latest
+          docker push ${{ env.ACR_LOGIN_SERVER }}/ms-pos:${{ github.sha }}
+          docker push ${{ env.ACR_LOGIN_SERVER }}/ms-pos:latest
+
+      - name: Preparar entorno de Azure Container Apps
+        run: |
+          az extension add --name containerapp --upgrade --only-show-errors
+          az provider register --namespace Microsoft.App --wait
+          az provider register --namespace Microsoft.OperationalInsights --wait
+          if ! az containerapp env show -n ${{ env.ACA_ENV }} -g ${{ env.RESOURCE_GROUP }} &>/dev/null; then
+            az containerapp env create -n ${{ env.ACA_ENV }} -g ${{ env.RESOURCE_GROUP }} --location ${{ env.LOCATION }}
+          fi
+
+      - name: Desplegar microservicios backend (ms-auth, ms-catalogo, ms-pos)
+        env:
+          AZURE_SQL_SERVER: ${{ secrets.AZURE_SQL_SERVER }}
+          AZURE_SQL_DATABASE: ${{ secrets.AZURE_SQL_DATABASE }}
+          AZURE_SQL_USER: ${{ secrets.AZURE_SQL_USER }}
+          AZURE_SQL_PASSWORD: ${{ secrets.AZURE_SQL_PASSWORD }}
+          AZURE_STORAGE_CONNECTION_STRING: ${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
+          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
+        run: |
+          deploy_backend() {
+            APP_NAME=$1
+            PORT=$2
+            IMAGE="${{ env.ACR_LOGIN_SERVER }}/${APP_NAME}:${{ github.sha }}"
+
+            if az containerapp show -n "$APP_NAME" -g ${{ env.RESOURCE_GROUP }} &>/dev/null; then
+              az containerapp secret set -n "$APP_NAME" -g ${{ env.RESOURCE_GROUP }} \
+                --secrets sql-server="$AZURE_SQL_SERVER" sql-db="$AZURE_SQL_DATABASE" sql-user="$AZURE_SQL_USER" sql-pass="$AZURE_SQL_PASSWORD" storage-conn="$AZURE_STORAGE_CONNECTION_STRING" jwt-secret="$JWT_SECRET"
+              az containerapp update -n "$APP_NAME" -g ${{ env.RESOURCE_GROUP }} \
+                --image "$IMAGE" \
+                --set-env-vars AZURE_SQL_SERVER=secretref:sql-server AZURE_SQL_DATABASE=secretref:sql-db AZURE_SQL_USER=secretref:sql-user AZURE_SQL_PASSWORD=secretref:sql-pass AZURE_STORAGE_CONNECTION_STRING=secretref:storage-conn JWT_SECRET=secretref:jwt-secret
+            else
+              az containerapp create -n "$APP_NAME" -g ${{ env.RESOURCE_GROUP }} \
+                --environment ${{ env.ACA_ENV }} \
+                --image "$IMAGE" \
+                --registry-server ${{ env.ACR_LOGIN_SERVER }} \
+                --registry-username "$ACR_USERNAME" \
+                --registry-password "$ACR_PASSWORD" \
+                --target-port "$PORT" \
+                --ingress internal \
+                --min-replicas 0 --max-replicas 2 \
+                --secrets sql-server="$AZURE_SQL_SERVER" sql-db="$AZURE_SQL_DATABASE" sql-user="$AZURE_SQL_USER" sql-pass="$AZURE_SQL_PASSWORD" storage-conn="$AZURE_STORAGE_CONNECTION_STRING" jwt-secret="$JWT_SECRET" \
+                --env-vars AZURE_SQL_SERVER=secretref:sql-server AZURE_SQL_DATABASE=secretref:sql-db AZURE_SQL_USER=secretref:sql-user AZURE_SQL_PASSWORD=secretref:sql-pass AZURE_STORAGE_CONNECTION_STRING=secretref:storage-conn JWT_SECRET=secretref:jwt-secret
+            fi
+          }
+
+          deploy_backend "ms-auth" 5001
+          deploy_backend "ms-catalogo" 5002
+          deploy_backend "ms-pos" 5003
+
+      - name: Desplegar Frontend (interno) y API Gateway (público)
+        env:
+          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
+          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
+        run: |
+          if az containerapp show -n frontend -g ${{ env.RESOURCE_GROUP }} &>/dev/null; then
+            az containerapp update -n frontend -g ${{ env.RESOURCE_GROUP }} --image ${{ env.ACR_LOGIN_SERVER }}/frontend:${{ github.sha }}
+          else
+            az containerapp create -n frontend -g ${{ env.RESOURCE_GROUP }} \
+              --environment ${{ env.ACA_ENV }} \
+              --image ${{ env.ACR_LOGIN_SERVER }}/frontend:${{ github.sha }} \
+              --registry-server ${{ env.ACR_LOGIN_SERVER }} \
+              --registry-username "$ACR_USERNAME" \
+              --registry-password "$ACR_PASSWORD" \
+              --target-port 80 \
+              --ingress internal \
+              --min-replicas 0 --max-replicas 2
+          fi
+
+          if az containerapp show -n sm-gateway -g ${{ env.RESOURCE_GROUP }} &>/dev/null; then
+            az containerapp update -n sm-gateway -g ${{ env.RESOURCE_GROUP }} --image ${{ env.ACR_LOGIN_SERVER }}/gateway:${{ github.sha }}
+          else
+            az containerapp create -n sm-gateway -g ${{ env.RESOURCE_GROUP }} \
+              --environment ${{ env.ACA_ENV }} \
+              --image ${{ env.ACR_LOGIN_SERVER }}/gateway:${{ github.sha }} \
+              --registry-server ${{ env.ACR_LOGIN_SERVER }} \
+              --registry-username "$ACR_USERNAME" \
+              --registry-password "$ACR_PASSWORD" \
+              --target-port 80 \
+              --ingress external \
+              --min-replicas 0 --max-replicas 2
+          fi
+
+          FQDN=$(az containerapp show -n sm-gateway -g ${{ env.RESOURCE_GROUP }} --query properties.configuration.ingress.fqdn -o tsv)
+          echo "=========================================================="
+          echo "APLICACION DESPLEGADA EN: https://$FQDN"
+          echo "=========================================================="

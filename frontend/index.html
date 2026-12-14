@@ -10,155 +10,131 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="tienda">
-  <div class="barra-superior">
-    <div class="contenedor">
-      <span><span class="icono" data-icono="reloj"></span><span><span class="solo-escritorio">Abierto todos los días de </span>7:00 a.m. a 9:00 p.m.</span></span>
-      <div class="barra-derecha">
-        <span class="solo-escritorio">Pide en línea y paga en caja con efectivo o tarjeta</span>
-        <a class="enlace-empleados" href="admin.html" title="Portal de empleados" aria-label="Portal de empleados"><span class="icono" data-icono="usuarios"></span></a>
-      </div>
-    </div>
-  </div>
-
+  <!-- Cabecera principal estilo FreshMart -->
   <header class="tienda-header">
     <div class="contenedor tienda-header-inner">
-      <a class="marca" href="/">
-        <span class="marca-logo"><span class="icono" data-icono="canasta"></span></span>
+      <a class="marca marca-clara" href="/">
+        <span class="marca-logo"><span class="icono" data-icono="hoja"></span></span>
         <span class="marca-texto">
-          <strong>Supermercado Cloud</strong>
-          <small>Mercado fresco en línea</small>
+          <strong>SUPERMERCADO</strong>
+          <small>CLOUD MARKET</small>
         </span>
       </a>
 
       <label class="buscador">
         <span class="icono" data-icono="buscar"></span>
-        <input type="search" id="busqueda" placeholder="¿Qué necesitas hoy? Busca leche, pan, frutas..." autocomplete="off" />
+        <input type="search" id="busqueda" placeholder="Buscar productos, frutas, lácteos, granos..." autocomplete="off" />
       </label>
 
-      <button class="btn-canasta" id="abrir-canasta" type="button">
-        <span class="icono" data-icono="canasta"></span>
-        <span class="btn-canasta-texto">
-          <small>Mi canasta</small>
-          <strong id="total-header">$0</strong>
-        </span>
-        <span class="contador" id="contador-canasta">0</span>
-      </button>
+      <div class="header-acciones">
+        <div class="ubicacion-pill" title="Sede activa">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          <span>Bogotá, Colombia</span>
+          <span class="chevron">▾</span>
+        </div>
+
+        <button class="btn-canasta-icono" id="abrir-canasta" type="button" aria-label="Mi canasta" title="Ver mi canasta">
+          <span class="icono" data-icono="canasta"></span>
+          <span class="contador" id="contador-canasta">0</span>
+        </button>
+
+        <a class="enlace-empleados" href="admin.html" title="Portal de empleados (POS / Inventario)" aria-label="Portal de empleados">
+          <span class="icono" data-icono="usuarios"></span>
+        </a>
+      </div>
     </div>
   </header>
 
   <main>
-    <!-- Portada -->
+    <!-- Banner promocional verde menta -->
     <section class="contenedor">
-      <div class="portada">
-        <img class="portada-foto" id="foto-portada" alt="Frutas y verduras frescas en el supermercado" />
-        <div class="portada-texto">
-          <span class="etiqueta">Frescos todos los días</span>
-          <h1>Tu mercado de siempre, ahora en línea</h1>
-          <p>Elige tus productos, arma tu canasta y recógela en caja sin hacer fila en los pasillos.</p>
-          <div class="portada-acciones">
-            <a class="btn btn-claro" href="#catalogo">Ver productos</a>
-            <a class="btn btn-borde-claro" href="#como-funciona">¿Cómo funciona?</a>
-          </div>
+      <div class="portada-menta">
+        <div class="portada-menta-texto">
+          <span class="etiqueta-menta" id="hero-tag">¡FESTIVAL DE FRESCURA EN LÍNEA!</span>
+          <h1 id="hero-titulo">Hasta 40% DCTO<br />en mercado seleccionado</h1>
+          <p id="hero-sub">Precios actualizados en tiempo real y rotación FEFO garantizada.</p>
+          <a class="btn btn-primario" href="#catalogo">Comprar ahora</a>
+        </div>
+
+        <div class="portada-menta-media">
+          <img id="foto-portada" alt="Canasta de frutas y verduras frescas" />
+        </div>
+
+        <div class="hero-dots" id="hero-dots" role="tablist" aria-label="Promociones">
+          <button type="button" class="dot activa" data-slide="0" aria-label="Promoción 1"></button>
+          <button type="button" class="dot" data-slide="1" aria-label="Promoción 2"></button>
+          <button type="button" class="dot" data-slide="2" aria-label="Promoción 3"></button>
+          <button type="button" class="dot" data-slide="3" aria-label="Promoción 4"></button>
         </div>
       </div>
     </section>
 
-    <!-- Cómo funciona -->
-    <section class="contenedor" id="como-funciona">
-      <div class="pasos">
-        <div class="paso">
-          <span class="paso-num">1</span>
-          <div>
-            <strong>Elige tus productos</strong>
-            <p>Busca por nombre o por categoría y agrégalos a la canasta.</p>
-          </div>
-        </div>
-        <div class="paso">
-          <span class="paso-num">2</span>
-          <div>
-            <strong>Genera tu pedido</strong>
-            <p>Te damos un código con el resumen de tu compra.</p>
-          </div>
-        </div>
-        <div class="paso">
-          <span class="paso-num">3</span>
-          <div>
-            <strong>Paga y recoge en caja</strong>
-            <p>Muestra el código, paga y llévate todo listo.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Categorías -->
-    <section class="contenedor seccion">
-      <div class="seccion-head">
-        <h2>Compra por categoría</h2>
-      </div>
-      <div class="categorias-grid" id="categorias-grid"></div>
-    </section>
-
-    <!-- Catálogo -->
+    <!-- Catálogo de productos -->
     <section class="contenedor seccion" id="catalogo">
-      <div class="seccion-head">
+      <div class="catalogo-barra">
         <div>
-          <h2 id="titulo-seccion">Todos los productos</h2>
+          <h2 id="titulo-seccion">Productos disponibles</h2>
           <span class="texto-suave" id="conteo-productos"></span>
         </div>
-        <label class="ordenar">Ordenar por
-          <select id="orden">
-            <option value="nombre">Nombre</option>
-            <option value="menor">Menor precio</option>
-            <option value="mayor">Mayor precio</option>
-          </select>
-        </label>
-      </div>
-      <nav class="filtro-categorias" id="categorias" aria-label="Categorías"></nav>
-      <div class="grid-productos" id="grid-productos">
-        <p class="texto-suave">Cargando productos...</p>
-      </div>
-    </section>
 
-    <!-- Franja de frescura -->
-    <section class="contenedor seccion">
-      <div class="franja-fresco">
-        <img id="foto-fresco" alt="Neveras de productos refrigerados" />
-        <div class="franja-fresco-texto">
-          <span class="etiqueta etiqueta-vino">Siempre lo más fresco</span>
-          <h2>Controlamos la fecha de vencimiento de cada lote</h2>
-          <p>En caja siempre salen primero los productos que vencen antes. Así te llevas lo más fresco y en la tienda evitamos desperdicios.</p>
-          <ul>
-            <li><span class="icono" data-icono="hoja"></span> Revisamos los vencimientos todos los días</li>
-            <li><span class="icono" data-icono="tarjeta"></span> Pagas en caja con efectivo o tarjeta</li>
-          </ul>
+        <div class="catalogo-controles">
+          <nav class="filtro-categorias" id="categorias" aria-label="Categorías"></nav>
+          <label class="ordenar">
+            <select id="orden" aria-label="Ordenar productos">
+              <option value="nombre">Orden: A - Z</option>
+              <option value="menor">Menor precio</option>
+              <option value="mayor">Mayor precio</option>
+            </select>
+          </label>
         </div>
+      </div>
+
+      <div class="grid-productos" id="grid-productos">
+        <p class="texto-suave">Cargando catálogo desde Azure SQL...</p>
       </div>
     </section>
   </main>
 
   <footer class="tienda-footer">
-    <div class="contenedor footer-grid">
-      <div>
-        <div class="marca marca-clara">
-          <span class="marca-logo"><span class="icono" data-icono="canasta"></span></span>
-          <span class="marca-texto"><strong>Supermercado Cloud</strong><small>Mercado fresco en línea</small></span>
-        </div>
-        <p>Catálogo y existencias conectados al inventario de la tienda.</p>
-      </div>
-      <div>
-        <h3>Horario</h3>
-        <p>Lunes a domingo<br />7:00 a.m. – 9:00 p.m.</p>
-      </div>
-      <div>
-        <h3>Cómo comprar</h3>
-        <p>1. Arma tu canasta<br />2. Genera el pedido<br />3. Paga y recoge en caja</p>
-      </div>
-    </div>
     <div class="contenedor footer-legal">
-      <span>© 2026 Supermercado Cloud · Proyecto académico de Computación en la Nube</span>
-      <span>Fotos: Unsplash</span>
+      <span>© 2026 Supermercado Cloud · Arquitectura de Microservicios en Microsoft Azure</span>
+      <a href="admin.html">Acceso Portal Empleados (POS / Inventario) →</a>
     </div>
   </footer>
+
+  <!-- Barra flotante técnica de estado (Azure Cloud Status Bar) -->
+  <aside class="azure-status" id="azure-status" aria-label="Estado de infraestructura Azure">
+    <div class="azure-status-head">
+      <span class="azure-status-dot"></span>
+      <span class="azure-status-titulo">AZURE TELEMETRY</span>
+      <div class="azure-status-controles">
+        <button type="button" id="btn-status-min" title="Minimizar" aria-label="Minimizar">−</button>
+        <button type="button" id="btn-status-close" title="Ocultar" aria-label="Ocultar">×</button>
+      </div>
+    </div>
+    <ul class="azure-status-lista" id="azure-status-lista">
+      <li>
+        <span class="st-ico">☁</span>
+        <span>POWERED BY <strong>MICROSOFT AZURE CLOUD</strong></span>
+      </li>
+      <li>
+        <span class="st-ico">⏱</span>
+        <span>RESPONSE TIME: <strong id="azure-latencia">midiendo...</strong></span>
+      </li>
+      <li>
+        <span class="st-ico">🗄</span>
+        <span>DATABASE: <strong>AZURE SQL (AUTO-SCALED)</strong></span>
+      </li>
+      <li>
+        <span class="st-ico">⚙</span>
+        <span>ACTIVE INSTANCE: <strong>ACA-GATEWAY-01 (EAST US)</strong></span>
+      </li>
+    </ul>
+  </aside>
+
+  <button type="button" class="azure-status-pill" id="azure-status-pill" hidden>
+    <span class="azure-status-dot"></span> Azure Cloud · Online
+  </button>
 
   <!-- Canasta lateral -->
   <div class="capa" id="capa-canasta" hidden></div>
@@ -178,7 +154,7 @@
         <span>Total a pagar</span>
         <strong id="canasta-total">$0</strong>
       </div>
-      <button class="btn btn-primario btn-bloque btn-grande" id="btn-pedido" type="button">Generar pedido</button>
+      <button class="btn btn-primario btn-bloque btn-grande" id="btn-pedido" type="button">Generar pedido para caja</button>
       <button class="btn btn-texto btn-bloque" id="btn-vaciar" type="button">Vaciar canasta</button>
     </div>
 
