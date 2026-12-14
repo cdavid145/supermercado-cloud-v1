@@ -64,6 +64,8 @@ function cerrarSesion(texto = "") {
   msg("login-msg", texto, false);
 }
 
+document.querySelectorAll("[data-icono]").forEach(el => (el.innerHTML = ICONOS[el.dataset.icono] || ""));
+$("foto-login").src = FOTOS.pasillo;
 $("btn-salir").innerHTML = ICONOS.salir;
 $("btn-salir").addEventListener("click", () => cerrarSesion());
 $("btn-menu").innerHTML = ICONOS.menu;
@@ -84,6 +86,7 @@ function entrar() {
   $("panel").hidden = false;
   $("sesion-nombre").textContent = u.nombre;
   $("sesion-rol").textContent = u.rol;
+  $("sesion-iniciales").textContent = u.nombre.split(" ").filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join("");
   const fecha = new Date().toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   $("fecha-hoy").textContent = fecha.charAt(0).toUpperCase() + fecha.slice(1);
 
@@ -149,12 +152,14 @@ function pintarResumen() {
   const vencidos = conLote.filter(f => Number(f.dias_restantes) < 0);
   const agotados = productos.filter(p => p.stock_total === 0).length;
 
-  $("kpis").innerHTML = `
-    <div class="kpi"><span>Productos en catálogo</span><strong>${productos.length}</strong></div>
-    <div class="kpi"><span>Unidades en bodega</span><strong>${unidades.toLocaleString("es-CO")}</strong></div>
-    <div class="kpi ${enRiesgo.length ? "kpi-alerta" : ""}"><span>Por vencer (15 días o menos)</span><strong>${enRiesgo.length}</strong></div>
-    <div class="kpi ${vencidos.length ? "kpi-peligro" : ""}"><span>Lotes vencidos</span><strong>${vencidos.length}</strong></div>
-    <div class="kpi"><span>Productos agotados</span><strong>${agotados}</strong></div>`;
+  const kpi = (icono, titulo, valor, clase = "") =>
+    `<div class="kpi ${clase}"><span class="kpi-icono">${ICONOS[icono]}</span><div><span>${titulo}</span><strong>${valor}</strong></div></div>`;
+  $("kpis").innerHTML =
+    kpi("lista", "Productos en catálogo", productos.length) +
+    kpi("inventario", "Unidades en bodega", unidades.toLocaleString("es-CO")) +
+    kpi("reloj", "Por vencer (≤ 15 días)", enRiesgo.length, enRiesgo.length ? "kpi-alerta" : "") +
+    kpi("alerta", "Lotes vencidos", vencidos.length, vencidos.length ? "kpi-peligro" : "") +
+    kpi("caja", "Productos agotados", agotados, agotados ? "kpi-alerta" : "");
 
   const proximos = conLote
     .filter(f => Number(f.dias_restantes) <= 15)
@@ -347,6 +352,14 @@ $("btn-cobrar").addEventListener("click", async () => {
   }
 });
 
+// "2026-12-14 13:29:47" -> "14 dic" y debajo "1:29 p. m."
+function fechaCorta(texto) {
+  const d = new Date(String(texto).replace(" ", "T"));
+  if (isNaN(d)) return esc(texto);
+  return d.toLocaleDateString("es-CO", { day: "numeric", month: "short" }).replace(".", "") +
+    `<br><span class="texto-suave">${d.toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" })}</span>`;
+}
+
 async function cargarVentas() {
   const r = await api("/api/pos/ventas");
   if (!r.ok || !Array.isArray(r.data)) {
@@ -354,7 +367,7 @@ async function cargarVentas() {
     return;
   }
   $("tabla-ventas").innerHTML = r.data.length
-    ? r.data.map(v => `<tr><td>#${v.venta_id}</td><td>${esc(v.cajero)}</td><td class="nowrap">${esc(v.fecha_venta)}</td><td class="num">${pesos(v.total)}</td></tr>`).join("")
+    ? r.data.map(v => `<tr><td>#${v.venta_id}</td><td>${esc(v.cajero)}</td><td class="nowrap">${fechaCorta(v.fecha_venta)}</td><td class="num">${pesos(v.total)}</td></tr>`).join("")
     : `<tr><td colspan="4" class="vacio">Todavía no hay ventas registradas.</td></tr>`;
 }
 

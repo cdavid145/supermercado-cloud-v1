@@ -5,47 +5,69 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Supermercado Cloud | Portal de empleados</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="admin">
 
   <!-- ===== Inicio de sesión ===== -->
   <section class="login" id="pantalla-login">
-    <div class="login-caja">
-      <div class="marca">
-        <span class="marca-logo">SC</span>
-        <span class="marca-texto">
-          <strong>Supermercado Cloud</strong>
-          <small>Portal de empleados</small>
-        </span>
+    <div class="login-foto">
+      <img id="foto-login" alt="Pasillo del supermercado" />
+      <div class="login-foto-texto">
+        <div class="marca marca-clara">
+          <span class="marca-logo"><span class="icono" data-icono="canasta"></span></span>
+          <span class="marca-texto"><strong>Supermercado Cloud</strong><small>Portal de empleados</small></span>
+        </div>
+        <div>
+          <h2>Inventario, ventas y vencimientos en un solo lugar</h2>
+          <ul>
+            <li><span class="icono" data-icono="inventario"></span> Lotes con control de vencimiento (FEFO)</li>
+            <li><span class="icono" data-icono="caja"></span> Punto de venta para cajeros</li>
+            <li><span class="icono" data-icono="alerta"></span> Alertas diarias desde Azure Functions</li>
+          </ul>
+        </div>
       </div>
-      <h1>Iniciar sesión</h1>
-      <p class="texto-suave">Acceso solo para personal autorizado.</p>
-      <form id="form-login" class="form" autocomplete="on">
-        <label>Correo
-          <input type="email" id="login-correo" required autocomplete="username" />
-        </label>
-        <label>Contraseña
-          <input type="password" id="login-pass" required autocomplete="current-password" />
-        </label>
-        <button class="btn btn-primario btn-bloque" type="submit" id="btn-login">Ingresar</button>
-        <div class="msg" id="login-msg"></div>
-      </form>
+    </div>
+    <div class="login-form">
+      <div class="login-caja">
+        <div class="marca solo-movil-flex">
+          <span class="marca-logo"><span class="icono" data-icono="canasta"></span></span>
+          <span class="marca-texto"><strong>Supermercado Cloud</strong><small>Portal de empleados</small></span>
+        </div>
+        <h1>Bienvenido de nuevo</h1>
+        <p class="texto-suave">Ingresa con tu correo de empleado. Acceso solo para personal autorizado.</p>
+        <form id="form-login" class="form" autocomplete="on">
+          <label>Correo
+            <input type="email" id="login-correo" required autocomplete="username" placeholder="nombre@supermercado.com" />
+          </label>
+          <label>Contraseña
+            <input type="password" id="login-pass" required autocomplete="current-password" placeholder="••••••••" />
+          </label>
+          <button class="btn btn-primario btn-bloque btn-grande" type="submit" id="btn-login">Ingresar</button>
+          <div class="msg" id="login-msg"></div>
+        </form>
+        <p class="login-nota">¿Problemas para entrar? Pide a un administrador que revise tu cuenta.</p>
+      </div>
     </div>
   </section>
 
   <!-- ===== Panel ===== -->
   <div class="panel" id="panel" hidden>
     <aside class="lateral" id="lateral">
-      <div class="marca">
-        <span class="marca-logo">SC</span>
+      <div class="marca marca-clara">
+        <span class="marca-logo"><span class="icono" data-icono="canasta"></span></span>
         <span class="marca-texto">
           <strong>Supermercado Cloud</strong>
           <small>Portal de empleados</small>
         </span>
       </div>
+      <span class="menu-titulo">Menú</span>
       <nav class="menu" id="menu"></nav>
       <div class="sesion">
+        <span class="avatar" id="sesion-iniciales"></span>
         <div>
           <strong id="sesion-nombre"></strong>
           <span class="rol" id="sesion-rol"></span>
@@ -57,8 +79,10 @@
     <div class="principal">
       <header class="principal-head">
         <button class="btn-icono solo-movil" id="btn-menu" type="button" aria-label="Menú"></button>
-        <h1 id="titulo-vista">Resumen</h1>
-        <span class="texto-suave" id="fecha-hoy"></span>
+        <div>
+          <h1 id="titulo-vista">Resumen</h1>
+          <span class="texto-suave" id="fecha-hoy"></span>
+        </div>
       </header>
 
       <!-- Resumen -->

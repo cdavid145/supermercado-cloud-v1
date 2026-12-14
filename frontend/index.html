@@ -4,55 +4,156 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Supermercado Cloud | Tienda en línea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="tienda">
+  <div class="barra-superior">
+    <div class="contenedor">
+      <span><span class="icono" data-icono="reloj"></span> Abierto todos los días de 7:00 a.m. a 9:00 p.m.</span>
+      <span class="solo-escritorio">Pide en línea y paga en caja con efectivo o tarjeta</span>
+    </div>
+  </div>
+
   <header class="tienda-header">
-    <div class="tienda-header-inner">
+    <div class="contenedor tienda-header-inner">
       <a class="marca" href="/">
-        <span class="marca-logo">SC</span>
+        <span class="marca-logo"><span class="icono" data-icono="canasta"></span></span>
         <span class="marca-texto">
           <strong>Supermercado Cloud</strong>
-          <small>Tienda en línea</small>
+          <small>Mercado fresco en línea</small>
         </span>
       </a>
 
       <label class="buscador">
-        <span class="icono" id="icono-buscar"></span>
-        <input type="search" id="busqueda" placeholder="Buscar productos" autocomplete="off" />
+        <span class="icono" data-icono="buscar"></span>
+        <input type="search" id="busqueda" placeholder="¿Qué necesitas hoy? Busca leche, pan, frutas..." autocomplete="off" />
       </label>
 
       <button class="btn-canasta" id="abrir-canasta" type="button">
-        <span class="icono" id="icono-canasta"></span>
-        <span>Mi canasta</span>
+        <span class="icono" data-icono="canasta"></span>
+        <span class="btn-canasta-texto">
+          <small>Mi canasta</small>
+          <strong id="total-header">$0</strong>
+        </span>
         <span class="contador" id="contador-canasta">0</span>
       </button>
     </div>
   </header>
 
-  <div class="franja-info">
-    <div class="contenedor">
-      Arma tu pedido en línea y pásalo a recoger en caja. Precios en pesos colombianos, IVA incluido.
-    </div>
-  </div>
+  <main>
+    <!-- Portada -->
+    <section class="contenedor">
+      <div class="portada">
+        <img class="portada-foto" id="foto-portada" alt="Frutas y verduras frescas en el supermercado" />
+        <div class="portada-texto">
+          <span class="etiqueta">Frescos todos los días</span>
+          <h1>Tu mercado de siempre, ahora en línea</h1>
+          <p>Elige tus productos, arma tu canasta y recógela en caja sin hacer fila en los pasillos.</p>
+          <div class="portada-acciones">
+            <a class="btn btn-claro" href="#catalogo">Ver productos</a>
+            <a class="btn btn-borde-claro" href="#como-funciona">¿Cómo funciona?</a>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <main class="contenedor tienda-main">
-    <nav class="categorias" id="categorias" aria-label="Categorías"></nav>
+    <!-- Cómo funciona -->
+    <section class="contenedor" id="como-funciona">
+      <div class="pasos">
+        <div class="paso">
+          <span class="paso-num">1</span>
+          <div>
+            <strong>Elige tus productos</strong>
+            <p>Busca por nombre o por categoría y agrégalos a la canasta.</p>
+          </div>
+        </div>
+        <div class="paso">
+          <span class="paso-num">2</span>
+          <div>
+            <strong>Genera tu pedido</strong>
+            <p>Te damos un código con el resumen de tu compra.</p>
+          </div>
+        </div>
+        <div class="paso">
+          <span class="paso-num">3</span>
+          <div>
+            <strong>Paga y recoge en caja</strong>
+            <p>Muestra el código, paga y llévate todo listo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <div class="barra-resultados">
-      <h1 id="titulo-seccion">Todos los productos</h1>
-      <span class="texto-suave" id="conteo-productos"></span>
-    </div>
+    <!-- Categorías -->
+    <section class="contenedor seccion">
+      <div class="seccion-head">
+        <h2>Compra por categoría</h2>
+      </div>
+      <div class="categorias-grid" id="categorias-grid"></div>
+    </section>
 
-    <div class="grid-productos" id="grid-productos">
-      <p class="texto-suave">Cargando productos...</p>
-    </div>
+    <!-- Catálogo -->
+    <section class="contenedor seccion" id="catalogo">
+      <div class="seccion-head">
+        <div>
+          <h2 id="titulo-seccion">Todos los productos</h2>
+          <span class="texto-suave" id="conteo-productos"></span>
+        </div>
+        <label class="ordenar">Ordenar por
+          <select id="orden">
+            <option value="nombre">Nombre</option>
+            <option value="menor">Menor precio</option>
+            <option value="mayor">Mayor precio</option>
+          </select>
+        </label>
+      </div>
+      <nav class="filtro-categorias" id="categorias" aria-label="Categorías"></nav>
+      <div class="grid-productos" id="grid-productos">
+        <p class="texto-suave">Cargando productos...</p>
+      </div>
+    </section>
+
+    <!-- Franja de frescura -->
+    <section class="contenedor seccion">
+      <div class="franja-fresco">
+        <img id="foto-fresco" alt="Neveras de productos refrigerados" />
+        <div class="franja-fresco-texto">
+          <span class="etiqueta etiqueta-vino">Siempre lo más fresco</span>
+          <h2>Controlamos la fecha de vencimiento de cada lote</h2>
+          <p>En caja siempre salen primero los productos que vencen antes. Así te llevas lo más fresco y en la tienda evitamos desperdicios.</p>
+          <ul>
+            <li><span class="icono" data-icono="hoja"></span> Revisamos los vencimientos todos los días</li>
+            <li><span class="icono" data-icono="tarjeta"></span> Pagas en caja con efectivo o tarjeta</li>
+          </ul>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="tienda-footer">
-    <div class="contenedor">
-      <span>Supermercado Cloud</span>
-      <span class="texto-suave">Catálogo y existencias actualizados desde el inventario de la tienda.</span>
+    <div class="contenedor footer-grid">
+      <div>
+        <div class="marca marca-clara">
+          <span class="marca-logo"><span class="icono" data-icono="canasta"></span></span>
+          <span class="marca-texto"><strong>Supermercado Cloud</strong><small>Mercado fresco en línea</small></span>
+        </div>
+        <p>Catálogo y existencias conectados al inventario de la tienda.</p>
+      </div>
+      <div>
+        <h3>Horario</h3>
+        <p>Lunes a domingo<br />7:00 a.m. – 9:00 p.m.</p>
+      </div>
+      <div>
+        <h3>Cómo comprar</h3>
+        <p>1. Arma tu canasta<br />2. Genera el pedido<br />3. Paga y recoge en caja</p>
+      </div>
+    </div>
+    <div class="contenedor footer-legal">
+      <span>© 2026 Supermercado Cloud · Proyecto académico de Computación en la Nube</span>
+      <span>Fotos: Unsplash</span>
     </div>
   </footer>
 
@@ -60,25 +161,29 @@
   <div class="capa" id="capa-canasta" hidden></div>
   <aside class="canasta" id="canasta" aria-label="Mi canasta" aria-hidden="true">
     <div class="canasta-head">
-      <h2>Mi canasta</h2>
-      <button class="btn-icono" id="cerrar-canasta" type="button" aria-label="Cerrar"></button>
+      <div>
+        <h2>Mi canasta</h2>
+        <span class="texto-suave" id="canasta-unidades">0 productos</span>
+      </div>
+      <button class="btn-icono" id="cerrar-canasta" type="button" aria-label="Cerrar"><span class="icono" data-icono="cerrar"></span></button>
     </div>
 
     <div class="canasta-items" id="canasta-items"></div>
 
     <div class="canasta-pie" id="canasta-pie">
       <div class="fila-total">
-        <span>Total</span>
+        <span>Total a pagar</span>
         <strong id="canasta-total">$0</strong>
       </div>
-      <button class="btn btn-primario btn-bloque" id="btn-pedido" type="button">Generar pedido</button>
+      <button class="btn btn-primario btn-bloque btn-grande" id="btn-pedido" type="button">Generar pedido</button>
       <button class="btn btn-texto btn-bloque" id="btn-vaciar" type="button">Vaciar canasta</button>
     </div>
 
     <div class="pedido-listo" id="pedido-listo" hidden>
-      <p class="texto-suave">Tu pedido quedó registrado con el código</p>
+      <div class="pedido-check">✓</div>
+      <h3>¡Pedido listo!</h3>
+      <p class="texto-suave">Muestra este código en caja para pagar y recoger tus productos.</p>
       <p class="codigo-pedido" id="codigo-pedido"></p>
-      <p>Muestra este código en caja para pagar y recoger tus productos.</p>
       <div class="pedido-resumen" id="pedido-resumen"></div>
       <button class="btn btn-secundario btn-bloque" id="btn-nuevo-pedido" type="button">Hacer otro pedido</button>
     </div>
