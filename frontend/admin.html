@@ -88,6 +88,7 @@
 
       <!-- Resumen -->
       <section class="vista" id="vista-resumen">
+        <div class="aviso-surtir" id="aviso-surtir" role="status" hidden></div>
         <div class="kpis" id="kpis"></div>
         <div class="tarjeta">
           <div class="tarjeta-head">
@@ -98,6 +99,21 @@
             <table>
               <thead><tr><th>Producto</th><th>Lote</th><th class="num">Stock</th><th>Vence</th><th>Estado</th></tr></thead>
               <tbody id="tabla-por-vencer"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tarjeta">
+          <div class="tarjeta-head">
+            <div>
+              <h2>Productos por surtir</h2>
+              <p class="texto-suave">Stock vigente (sin contar lotes vencidos) igual o menor al mínimo del producto.</p>
+            </div>
+            <button class="btn btn-texto" type="button" data-ir="inventario">Ver inventario</button>
+          </div>
+          <div class="tabla-wrap">
+            <table>
+              <thead><tr><th>Producto</th><th>SKU</th><th class="num">Stock vigente</th><th class="num">Mínimo</th><th>Estado</th></tr></thead>
+              <tbody id="tabla-por-surtir"></tbody>
             </table>
           </div>
         </div>

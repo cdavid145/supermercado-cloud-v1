@@ -152,7 +152,13 @@ function pintarResumen() {
   const unidades = conLote.reduce((a, f) => a + Number(f.cantidad_disponible || 0), 0);
   const enRiesgo = conLote.filter(f => Number(f.dias_restantes) >= 0 && Number(f.dias_restantes) <= 15);
   const vencidos = conLote.filter(f => Number(f.dias_restantes) < 0);
-  const agotados = productos.filter(p => p.stock_total === 0).length;
+  // Stock que sí se puede vender (sin lotes vencidos) y mínimo de cada producto
+  const vigente = stockVigente();
+  const minimo = new Map(filasInventario.map(f => [f.producto_id, Number(f.stock_minimo ?? 5)]));
+  const conStock = productos.map(p => ({ ...p, vigente: vigente.get(p.producto_id) || 0, minimo: minimo.get(p.producto_id) ?? 5 }));
+  const agotadosLista = conStock.filter(p => p.vigente === 0);
+  const surtirLista = conStock.filter(p => p.vigente > 0 && p.vigente <= p.minimo).sort((a, b) => a.vigente - b.vigente);
+  const agotados = agotadosLista.length;
 
   const kpi = (icono, titulo, valor, clase = "") =>
     `<div class="kpi ${clase}"><span class="kpi-icono">${ICONOS[icono]}</span><div><span>${titulo}</span><strong>${valor}</strong></div></div>`;
@@ -161,7 +167,33 @@ function pintarResumen() {
     kpi("inventario", "Unidades en bodega", unidades.toLocaleString("es-CO")) +
     kpi("reloj", "Por vencer (≤ 15 días)", enRiesgo.length, enRiesgo.length ? "kpi-alerta" : "") +
     kpi("alerta", "Lotes vencidos", vencidos.length, vencidos.length ? "kpi-peligro" : "") +
-    kpi("caja", "Productos agotados", agotados, agotados ? "kpi-alerta" : "");
+    kpi("caja", "Por surtir (stock bajo)", surtirLista.length, surtirLista.length ? "kpi-alerta" : "") +
+    kpi("caja", "Productos agotados", agotados, agotados ? "kpi-peligro" : "");
+
+  // Aviso al entrar: productos que hay que pedir
+  const partes = [];
+  if (surtirLista.length) {
+    partes.push(`<strong>${surtirLista.length} ${surtirLista.length === 1 ? "producto" : "productos"} por surtir:</strong> ` +
+      surtirLista.map(p => `${esc(p.nombre)} (${p.vigente})`).join(", "));
+  }
+  if (agotados) {
+    partes.push(`<strong>${agotados} ${agotados === 1 ? "agotado" : "agotados"}:</strong> ` +
+      agotadosLista.map(p => esc(p.nombre) + (p.stock_total ? " (solo lotes vencidos)" : "")).join(", "));
+  }
+  $("aviso-surtir").hidden = !partes.length;
+  $("aviso-surtir").innerHTML = partes.length
+    ? `<span class="aviso-surtir-icono">${ICONOS.alerta}</span><div>${partes.join("<br>")}</div>`
+    : "";
+
+  const filasSurtir = [...agotadosLista, ...surtirLista];
+  $("tabla-por-surtir").innerHTML = filasSurtir.length
+    ? filasSurtir.map(p => {
+        const estado = p.vigente === 0
+          ? `<span class="estado vencido">${p.stock_total ? "Solo vencidos" : "Agotado"}</span>`
+          : `<span class="estado medio">Pedir más</span>`;
+        return `<tr><td>${esc(p.nombre)}</td><td class="mono">${esc(p.sku)}</td><td class="num">${p.vigente}</td><td class="num">${p.minimo}</td><td>${estado}</td></tr>`;
+      }).join("")
+    : `<tr><td colspan="5" class="vacio">Todos los productos tienen stock suficiente.</td></tr>`;
 
   const proximos = conLote
     .filter(f => Number(f.dias_restantes) <= 15)
