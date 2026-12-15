@@ -77,6 +77,7 @@ def listar_inventario():
     cur = conn.cursor()
     cur.execute("""
         SELECT p.producto_id, p.sku, p.nombre, p.categoria, p.precio_unitario, p.url_imagen,
+               ISNULL(p.stock_minimo, 5) AS stock_minimo,
                l.lote_id, l.codigo_lote, l.cantidad_disponible,
                CONVERT(VARCHAR(10), l.fecha_vencimiento, 23) AS fecha_vencimiento,
                DATEDIFF(day, CAST(GETDATE() AS date), l.fecha_vencimiento) AS dias_restantes
