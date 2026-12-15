@@ -69,11 +69,14 @@ def registrar_venta():
 
             precio = float(prod["precio_unitario"])
 
-            # Selección FEFO: primero los lotes con fecha de vencimiento más próxima
+            # Selección FEFO: primero los lotes con fecha de vencimiento más próxima.
+            # Los lotes vencidos no se venden: solo entran los que vencen hoy o después.
             cur.execute("""
                 SELECT lote_id, codigo_lote, cantidad_disponible
                 FROM LotesCaducidad
-                WHERE producto_id = %s AND cantidad_disponible > 0
+                WHERE producto_id = %s
+                  AND cantidad_disponible > 0
+                  AND fecha_vencimiento >= CAST(GETDATE() AS date)
                 ORDER BY fecha_vencimiento ASC
             """, (prod_id,))
             lotes = cur.fetchall()
@@ -103,7 +106,7 @@ def registrar_venta():
                 })
 
             if pendiente > 0:
-                raise ValueError(f"Stock insuficiente para {prod['nombre']} (faltan {pendiente} uds)")
+                raise ValueError(f"Stock vigente insuficiente para {prod['nombre']} (faltan {pendiente} uds). Los lotes vencidos no se pueden vender.")
 
         cur.execute("UPDATE Ventas SET total = %s WHERE venta_id = %s", (round(total_venta, 2), venta_id))
         conn.commit()
