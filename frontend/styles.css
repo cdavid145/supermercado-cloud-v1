@@ -839,3 +839,9 @@ pre {
   td { white-space: nowrap; }
   .panel.menu-abierto::after { content: ""; position: fixed; inset: 0; background: rgba(7, 45, 44, 0.45); z-index: 35; }
 }
+/* Foto del producto en la tabla de inventario */
+.celda-foto { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+.celda-foto .thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: contain; background: #fff; border: 1px solid var(--borde); flex-shrink: 0; }
+.celda-foto .thumb.foto-categoria { object-fit: cover; }
+.btn-foto { background: none; border: 0; padding: 0; color: inherit; font: inherit; font-size: 0.8rem; text-decoration: underline; cursor: pointer; opacity: 0.8; }
+.btn-foto:hover { opacity: 1; }

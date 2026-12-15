@@ -1,8 +1,5 @@
 // Funciones compartidas entre la tienda (index.html) y el portal de empleados (admin.html)
 
-// Token SAS de solo lectura para las imágenes del contenedor de Blob Storage
-const BLOB_SAS_TOKEN = "sp=r&st=2026-12-11T18:01:59Z&se=2027-01-08T02:16:59Z&spr=https&sv=2026-02-06&sr=c&sig=2%2BvPQEZITh8IQiZyeLJLRY7LT%2FvD8HyZK2%2FK7a524%2FQ%3D";
-
 function $(id) {
   return document.getElementById(id);
 }
@@ -22,12 +19,10 @@ function pesos(valor) {
 }
 
 function resolverUrlImagen(fila) {
-  // Si el microservicio de catálogo ya devolvió la URL firmada, se usa esa
-  if (fila.url_imagen_sas && fila.url_imagen_sas.includes("?")) return fila.url_imagen_sas;
-  const url = fila.url_imagen || "";
-  if (!url) return "";
-  if (url.includes("?") || !url.startsWith("http")) return url;
-  return `${url}?${BLOB_SAS_TOKEN.replace(/^\?/, "")}`;
+  // ms-catalogo devuelve url_imagen_sas: el link firmado (SAS) del Blob, válido por 1 hora.
+  // El frontend ya no guarda ningún token: siempre usa el que manda el backend.
+  const url = fila.url_imagen_sas || fila.url_imagen || "";
+  return url.startsWith("http") ? url : "";
 }
 
 // Agrupa las filas de /inventario (una por lote) en un producto con su stock total

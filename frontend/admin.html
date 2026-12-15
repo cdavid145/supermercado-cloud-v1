@@ -129,7 +129,7 @@
               <label>Nombre<input id="prod-nombre" required /></label>
               <label>Categoría<input id="prod-cat" required list="lista-categorias" /></label>
               <label>Precio unitario (COP)<input type="number" id="prod-precio" min="0" step="1" required /></label>
-              <label class="col-2">URL de imagen (opcional)<input id="prod-img" placeholder="https://...blob.core.windows.net/imagenes-productos/..." /></label>
+              <label class="col-2">Foto del producto (opcional · JPG, PNG o WEBP, máx. 5 MB)<input type="file" id="prod-img" accept="image/jpeg,image/png,image/webp" /></label>
             </div>
             <datalist id="lista-categorias"></datalist>
             <div class="form-acciones">
@@ -157,7 +157,7 @@
           <div class="tabla-wrap">
             <table>
               <thead>
-                <tr><th>SKU</th><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th>Lote</th><th class="num">Stock</th><th>Vence</th><th>Estado</th></tr>
+                <tr><th>Foto</th><th>SKU</th><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th>Lote</th><th class="num">Stock</th><th>Vence</th><th>Estado</th></tr>
               </thead>
               <tbody id="tabla-inventario"></tbody>
             </table>
@@ -263,6 +263,7 @@
     </div>
   </div>
 
+  <input type="file" id="input-foto" accept="image/jpeg,image/png,image/webp" hidden />
   <script src="comun.js"></script>
   <script src="admin.js"></script>
 </body>

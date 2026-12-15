@@ -26,7 +26,9 @@ function msg(id, texto, ok = true) {
 }
 
 async function api(url, opciones = {}) {
-  opciones.headers = { "Content-Type": "application/json", ...(opciones.headers || {}) };
+  // Si se manda un archivo (FormData) el navegador pone solo el Content-Type correcto
+  const esArchivo = opciones.body instanceof FormData;
+  opciones.headers = { ...(esArchivo ? {} : { "Content-Type": "application/json" }), ...(opciones.headers || {}) };
   if (token()) opciones.headers.Authorization = `Bearer ${token()}`;
   const r = await pedirJSON(url, opciones).catch(() => ({ ok: false, status: 0, data: { error: "No hay conexión con el servidor" } }));
   if (r.status === 401 && token()) {
@@ -135,7 +137,7 @@ function estadoLote(f) {
 async function cargarInventario() {
   const r = await api("/api/catalogo/inventario");
   if (!r.ok || !Array.isArray(r.data)) {
-    $("tabla-inventario").innerHTML = `<tr><td colspan="8" class="vacio">No se pudo cargar el inventario.</td></tr>`;
+    $("tabla-inventario").innerHTML = `<tr><td colspan="9" class="vacio">No se pudo cargar el inventario.</td></tr>`;
     return;
   }
   filasInventario = r.data;
@@ -191,7 +193,12 @@ function pintarInventario() {
   $("tabla-inventario").innerHTML = filas.length
     ? filas.map(f => {
         const e = estadoLote(f);
+        const foto = { imagen: resolverUrlImagen(f), nombre: f.nombre, categoria: f.categoria };
+        const botonFoto = editaInventario()
+          ? `<button class="btn-foto" type="button" data-foto="${f.producto_id}">Cambiar foto</button>`
+          : "";
         return `<tr>
+          <td class="celda-foto">${imagenProducto(foto, "thumb")}${botonFoto}</td>
           <td class="mono">${esc(f.sku)}</td>
           <td>${esc(f.nombre)}</td>
           <td>${esc(f.categoria)}</td>
@@ -202,7 +209,7 @@ function pintarInventario() {
           <td><span class="estado ${e.clase}">${e.texto}</span></td>
         </tr>`;
       }).join("")
-    : `<tr><td colspan="8" class="vacio">No hay registros con ese filtro.</td></tr>`;
+    : `<tr><td colspan="9" class="vacio">No hay registros con ese filtro.</td></tr>`;
 }
 
 $("inv-buscar").addEventListener("input", pintarInventario);
@@ -243,6 +250,41 @@ document.addEventListener("click", e => {
   if (cerrar) $(cerrar.dataset.cerrar).hidden = true;
 });
 
+/* ---------- Fotos de productos (Azure Blob Storage) ---------- */
+async function subirFoto(productoId, archivo) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(archivo.type)) {
+    return { ok: false, data: { error: "Solo se aceptan imágenes JPG, PNG o WEBP." } };
+  }
+  if (archivo.size > 5 * 1024 * 1024) {
+    return { ok: false, data: { error: "La imagen pesa más de 5 MB." } };
+  }
+  const datos = new FormData();
+  datos.append("imagen", archivo);
+  return api(`/api/catalogo/productos/${productoId}/imagen`, { method: "POST", body: datos });
+}
+
+let fotoProductoId = null;
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-foto]");
+  if (!b) return;
+  fotoProductoId = Number(b.dataset.foto);
+  $("input-foto").value = "";
+  $("input-foto").click();
+});
+
+$("input-foto").addEventListener("change", async () => {
+  const archivo = $("input-foto").files[0];
+  if (!archivo || !fotoProductoId) return;
+  msg("inv-msg", "Subiendo foto a Azure Blob Storage...");
+  const r = await subirFoto(fotoProductoId, archivo);
+  if (r.ok) {
+    msg("inv-msg", `Foto guardada en Blob Storage como ${r.data.url_imagen}.`);
+    cargarInventario();
+  } else {
+    msg("inv-msg", r.data?.error || "No se pudo subir la foto", false);
+  }
+});
+
 $("form-producto").addEventListener("submit", async e => {
   e.preventDefault();
   const r = await api("/api/catalogo/productos", {
@@ -251,12 +293,17 @@ $("form-producto").addEventListener("submit", async e => {
       sku: $("prod-sku").value.trim(),
       nombre: $("prod-nombre").value.trim(),
       categoria: $("prod-cat").value.trim(),
-      precio_unitario: parseFloat($("prod-precio").value),
-      url_imagen: $("prod-img").value.trim() || null
+      precio_unitario: parseFloat($("prod-precio").value)
     })
   });
   if (r.ok) {
-    msg("inv-msg", `Producto creado (ID ${r.data.producto_id}). Ahora puedes ingresarle un lote.`);
+    let texto = `Producto creado (ID ${r.data.producto_id}). Ahora puedes ingresarle un lote.`;
+    const archivo = $("prod-img").files[0];
+    if (archivo) {
+      const f = await subirFoto(r.data.producto_id, archivo);
+      texto += f.ok ? " La foto quedó en Blob Storage." : ` La foto no se subió: ${f.data?.error || "error"}.`;
+    }
+    msg("inv-msg", texto);
     e.target.reset();
     e.target.hidden = true;
     cargarInventario();
