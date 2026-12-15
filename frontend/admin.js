@@ -208,11 +208,27 @@ function pintarInventario() {
 $("inv-buscar").addEventListener("input", pintarInventario);
 $("inv-estado").addEventListener("change", pintarInventario);
 
+// Stock que sí se puede vender: solo lotes que no han vencido
+function stockVigente() {
+  const mapa = new Map();
+  filasInventario.forEach(f => {
+    if (f.lote_id && Number(f.dias_restantes) >= 0) {
+      mapa.set(f.producto_id, (mapa.get(f.producto_id) || 0) + Number(f.cantidad_disponible || 0));
+    }
+  });
+  return mapa;
+}
+
 function llenarSelects() {
   const productos = agruparProductos(filasInventario).sort((a, b) => a.nombre.localeCompare(b.nombre));
+  const vigente = stockVigente();
   $("lote-prod").innerHTML = productos.map(p => `<option value="${p.producto_id}">${esc(p.nombre)} (${esc(p.sku)})</option>`).join("");
   $("pos-prod").innerHTML = productos
-    .map(p => `<option value="${p.producto_id}" ${p.stock_total ? "" : "disabled"}>${esc(p.nombre)} · ${pesos(p.precio_unitario)}${p.stock_total ? ` · ${p.stock_total} disp.` : " · agotado"}</option>`)
+    .map(p => {
+      const disp = vigente.get(p.producto_id) || 0;
+      const estado = disp ? ` · ${disp} disp.` : (p.stock_total ? " · solo lotes vencidos" : " · agotado");
+      return `<option value="${p.producto_id}" ${disp ? "" : "disabled"}>${esc(p.nombre)} · ${pesos(p.precio_unitario)}${estado}</option>`;
+    })
     .join("");
   $("lista-categorias").innerHTML = [...new Set(productos.map(p => p.categoria))].map(c => `<option value="${esc(c)}">`).join("");
 }
@@ -272,7 +288,8 @@ $("form-lote").addEventListener("submit", async e => {
 
 /* ---------- Punto de venta ---------- */
 function productoPorId(id) {
-  return agruparProductos(filasInventario).find(p => p.producto_id === id);
+  const p = agruparProductos(filasInventario).find(x => x.producto_id === id);
+  return p ? { ...p, stock_total: stockVigente().get(id) || 0 } : null;
 }
 
 function agregarAlCarrito(id, cantidad, nombre, precio) {
@@ -290,7 +307,9 @@ $("form-pos").addEventListener("submit", e => {
   if (!p || !cant || cant < 1) return;
   const yaEnCarrito = carrito.find(i => i.producto_id === id)?.cantidad || 0;
   if (yaEnCarrito + cant > p.stock_total) {
-    msg("pos-msg", `Solo hay ${p.stock_total} unidades de ${p.nombre}.`, false);
+    msg("pos-msg", p.stock_total
+      ? `Solo hay ${p.stock_total} unidades vigentes de ${p.nombre}.`
+      : `${p.nombre} no tiene lotes vigentes para vender.`, false);
     return;
   }
   msg("pos-msg", "");
@@ -391,10 +410,19 @@ function revisarPedidoTienda() {
     </span>`;
   aviso.hidden = false;
   $("btn-cargar-pedido").onclick = () => {
-    pedido.items.forEach(i => agregarAlCarrito(i.producto_id, i.cantidad, i.nombre, i.precio_unitario));
+    const vigente = stockVigente();
+    const omitidos = [];
+    pedido.items.forEach(i => {
+      const disp = vigente.get(i.producto_id) || 0;
+      const cant = Math.min(i.cantidad, disp);
+      if (cant > 0) agregarAlCarrito(i.producto_id, cant, i.nombre, i.precio_unitario);
+      if (cant < i.cantidad) omitidos.push(i.nombre);
+    });
     localStorage.removeItem(CLAVE_PEDIDO);
     aviso.hidden = true;
-    msg("pos-msg", `Pedido ${pedido.codigo} cargado. Revisa y cobra.`);
+    msg("pos-msg", omitidos.length
+      ? `Pedido ${pedido.codigo} cargado. Sin stock vigente suficiente: ${omitidos.join(", ")}.`
+      : `Pedido ${pedido.codigo} cargado. Revisa y cobra.`, !omitidos.length);
   };
   $("btn-descartar-pedido").onclick = () => {
     localStorage.removeItem(CLAVE_PEDIDO);
