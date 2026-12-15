@@ -86,7 +86,7 @@ jobs:
                 --registry-username "$ACR_USERNAME" \
                 --registry-password "$ACR_PASSWORD" \
                 --target-port "$PORT" \
-                --ingress internal \
+                --ingress external \
                 --min-replicas 0 --max-replicas 2 \
                 --secrets sql-server="$AZURE_SQL_SERVER" sql-db="$AZURE_SQL_DATABASE" sql-user="$AZURE_SQL_USER" sql-pass="$AZURE_SQL_PASSWORD" storage-conn="$AZURE_STORAGE_CONNECTION_STRING" jwt-secret="$JWT_SECRET" \
                 --env-vars AZURE_SQL_SERVER=secretref:sql-server AZURE_SQL_DATABASE=secretref:sql-db AZURE_SQL_USER=secretref:sql-user AZURE_SQL_PASSWORD=secretref:sql-pass AZURE_STORAGE_CONNECTION_STRING=secretref:storage-conn JWT_SECRET=secretref:jwt-secret
@@ -112,7 +112,7 @@ jobs:
               --registry-username "$ACR_USERNAME" \
               --registry-password "$ACR_PASSWORD" \
               --target-port 80 \
-              --ingress internal \
+              --ingress external \
               --min-replicas 0 --max-replicas 2
           fi
 
